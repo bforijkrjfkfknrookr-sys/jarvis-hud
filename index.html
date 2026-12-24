@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ITACHI // JARVIS HUD</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="hud-frame" aria-hidden="true">
+    <div class="frame-corner tl"></div>
+    <div class="frame-corner tr"></div>
+    <div class="frame-corner bl"></div>
+    <div class="frame-corner br"></div>
+  </div>
+
+  <div class="hud-shell">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="top-left">
+        <button id="mic-pill" class="status-pill" type="button">
+          <span class="pill-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="2" width="6" height="11" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+            </svg>
+          </span>
+          <span id="mic-pill-text">Microphone closed</span>
+        </button>
+      </div>
+
+      <div class="top-center">
+        <div class="brand-row">
+          <span class="brand-line"></span>
+          <span class="brand-title">ITACHI</span>
+          <span class="brand-line"></span>
+        </div>
+        <div class="clock-box">
+          <div id="clock-time" class="clock-time">--:-- --</div>
+          <div id="clock-date" class="clock-date">...</div>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div id="core-pill" class="status-pill">
+          <span class="pill-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+              <circle cx="12" cy="20" r="1" fill="currentColor" />
+            </svg>
+          </span>
+          <span id="core-pill-text">Core not running</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3-COLUMN WORKSPACE -->
+    <main class="hud-columns">
+      <!-- LEFT COLUMN (250px) -->
+      <aside class="col-left">
+        <!-- SYSTEM STATUS -->
+        <section id="panel-system" class="hud-panel" data-panel="system">
+          <div class="panel-header">
+            <span class="panel-title">SYSTEM STATUS</span>
+            <button class="panel-close" type="button" data-close="system" aria-label="Close">×</button>
+          </div>
+          <div class="panel-body">
+            <div class="sys-row">
+              <span class="sys-name">PROCESSOR</span>
+              <div class="seg-bar" id="bar-cpu"></div>
+              <span class="sys-val" id="val-cpu">22%</span>
+            </div>
+            <div class="sys-row">
+              <span class="sys-name">MEMORY</span>
+              <div class="seg-bar" id="bar-mem"></div>
+              <span class="sys-val" id="val-mem">46%</span>
+            </div>
+            <div class="sys-row">
+              <span class="sys-name">GRAPHICS</span>
+              <div class="seg-bar" id="bar-gpu"></div>
+              <span class="sys-val" id="val-gpu">30%</span>
+            </div>
+            <div class="sys-row">
+              <span class="sys-name">DRIVE</span>
+              <div class="seg-bar" id="bar-drive"></div>
+              <span class="sys-val" id="val-drive">64% <em class="drive-red" id="val-drive-free">42G</em></span>
+            </div>
+
+            <div class="panel-divider"></div>
+            <div class="net-stats">
+              <span><em class="net-lbl">DOWN</em> <strong id="net-down">0 KB/s</strong></span>
+              <span><em class="net-lbl">UP</em> <strong id="net-up">0 KB/s</strong></span>
+            </div>
+
+            <div class="panel-divider"></div>
+            <!-- 6 MODULES STATUS -->
+            <div class="modules-grid" id="modules-grid">
+              <div class="mod-item"><span class="mod-name">CORTEX</span><span class="mod-state IDLE" id="mod-cortex">IDLE</span></div>
+              <div class="mod-item"><span class="mod-name">MEMORY</span><span class="mod-state ONLINE" id="mod-memory">ONLINE</span></div>
+              <div class="mod-item"><span class="mod-name">VISION</span><span class="mod-state IDLE" id="mod-vision">IDLE</span></div>
+              <div class="mod-item"><span class="mod-name">CONTROL</span><span class="mod-state IDLE" id="mod-control">IDLE</span></div>
+              <div class="mod-item"><span class="mod-name">VOICE</span><span class="mod-state IDLE" id="mod-voice">IDLE</span></div>
+              <div class="mod-item"><span class="mod-name">GUARDIAN</span><span class="mod-state ONLINE" id="mod-guardian">ONLINE</span></div>
+            </div>
+
+            <div id="audit-report" class="audit-report hidden"></div>
+          </div>
+        </section>
+
+        <!-- PROCESSOR CORES -->
+        <section id="panel-cores" class="hud-panel" data-panel="cores">
+          <div class="panel-header">
+            <span class="panel-title">PROCESSOR CORES</span>
+            <span id="cores-count-label" class="panel-meta">8 threads</span>
+            <button class="panel-close" type="button" data-close="cores" aria-label="Close">×</button>
+          </div>
+          <div class="panel-body">
+            <div class="iso-cores-wrap">
+              <div class="iso-floor"></div>
+              <div id="iso-cores-grid" class="iso-cores-grid"></div>
+            </div>
+            <div class="cores-caption">Height is load, depth is the last seconds.</div>
+          </div>
+        </section>
+
+        <!-- VOICE ASSISTANT -->
+        <section id="panel-voice" class="hud-panel" data-panel="voice">
+          <div class="panel-header">
+            <span class="panel-title">VOICE ASSISTANT</span>
+            <button class="panel-close" type="button" data-close="voice" aria-label="Close">×</button>
+          </div>
+          <div class="panel-body">
+            <div class="voice-row">
+              <button id="voice-orb-btn" class="voice-orb" type="button" title="Toggle Listening">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="2" width="6" height="11" rx="3" />
+                  <path d="M5 10a7 7 0 0 0 14 0" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+              </button>
+              <canvas id="voice-wave" class="voice-wave" width="150" height="34"></canvas>
+            </div>
+            <div id="voice-status" class="voice-status">Ready</div>
+            <div class="voice-hint">Ctrl+Alt+V to talk, Ctrl+Alt+Space to type.</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER COLUMN (flex) -->
+      <section class="col-center">
+        <div class="eye-stage" id="eye-stage">
+          <div class="eye-bracket tl"></div>
+          <div class="eye-bracket tr"></div>
+          <div class="eye-bracket bl"></div>
+          <div class="eye-bracket br"></div>
+          <div class="eye-crosshair h"></div>
+          <div class="eye-crosshair v"></div>
+
+          <svg id="jarvis-eye" class="jarvis-eye" viewBox="0 0 300 300" width="260" height="260" aria-label="ITACHI Eye">
+            <defs>
+              <radialGradient id="iris-grad-cyan" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#e8fbff" />
+                <stop offset="35%" stop-color="#4fd2ff" />
+                <stop offset="75%" stop-color="#0b4d73" />
+                <stop offset="100%" stop-color="#031624" />
+              </radialGradient>
+              <radialGradient id="iris-grad-red" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff6b6b" />
+                <stop offset="45%" stop-color="#ff1e1e" />
+                <stop offset="85%" stop-color="#7a0000" />
+                <stop offset="100%" stop-color="#1a0000" />
+              </radialGradient>
+            </defs>
+
+            <g class="eye-ring ring-1" transform-origin="150 150">
+              <circle cx="150" cy="150" r="136" fill="none" class="ring-stroke-dim" stroke-width="1" stroke-dasharray="2 6" />
+              <circle cx="150" cy="150" r="126" fill="none" class="ring-stroke" stroke-width="2" stroke-dasharray="40 18 14 20" />
+            </g>
+            <g class="eye-ring ring-2" transform-origin="150 150">
+              <circle cx="150" cy="150" r="110" fill="none" class="ring-stroke" stroke-width="1.5" stroke-dasharray="56 24 10 14" />
+              <circle cx="150" cy="150" r="100" fill="none" class="ring-stroke-dim" stroke-width="2.5" stroke-dasharray="2 4" />
+            </g>
+            <g class="eye-ring ring-3" transform-origin="150 150">
+              <circle cx="150" cy="150" r="86" fill="none" class="ring-stroke" stroke-width="2" stroke-dasharray="28 18 8 12" />
+            </g>
+
+            <g id="eye-iris-group" class="eye-iris-group" transform-origin="150 150">
+              <circle id="eye-iris" cx="150" cy="150" r="64" fill="url(#iris-grad-cyan)" />
+              <g id="sharingan-tomoe" class="sharingan-tomoe" transform-origin="150 150">
+                <circle cx="150" cy="150" r="38" fill="none" stroke="#110000" stroke-width="1.5" opacity="0.7" />
+                <g transform="translate(150,150)">
+                  <g transform="rotate(0)">
+                    <circle cx="0" cy="-38" r="8" fill="#090000" />
+                    <path d="M 0,-46 C 14,-44 16,-24 2,-26" fill="#090000" />
+                  </g>
+                  <g transform="rotate(120)">
+                    <circle cx="0" cy="-38" r="8" fill="#090000" />
+                    <path d="M 0,-46 C 14,-44 16,-24 2,-26" fill="#090000" />
+                  </g>
+                  <g transform="rotate(240)">
+                    <circle cx="0" cy="-38" r="8" fill="#090000" />
+                    <path d="M 0,-46 C 14,-44 16,-24 2,-26" fill="#090000" />
+                  </g>
+                </g>
+              </g>
+              <g id="eye-pupil-group">
+                <circle cx="150" cy="150" r="18" fill="#020307" />
+                <ellipse cx="136" cy="134" rx="7" ry="4" transform="rotate(-30 136 134)" fill="#ffffff" opacity="0.85" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- TERMINAL LOG -->
+        <section id="chat-log-panel" class="hud-panel chat-log-panel hidden">
+          <div class="panel-header">
+            <span class="panel-title">TERMINAL LOG</span>
+            <button class="panel-close" type="button" id="chat-log-close" aria-label="Close">×</button>
+          </div>
+          <div id="chat-log-entries" class="chat-log-entries"></div>
+          <form id="chat-input-form" class="chat-input-form">
+            <input id="chat-input" class="chat-input" type="text" placeholder="اكتب أمرك هنا..." autocomplete="off" />
+            <button class="chat-send-btn" type="submit">SEND</button>
+          </form>
+        </section>
+      </section>
+
+      <!-- RIGHT COLUMN (250px) -->
+      <aside class="col-right">
+        <!-- TODAY -->
+        <section id="panel-today" class="hud-panel" data-panel="today">
+          <div class="panel-header">
+            <span class="panel-title">TODAY</span>
+            <span class="panel-meta">Demo data</span>
+            <button class="panel-close" type="button" data-close="today" aria-label="Close">×</button>
+          </div>
+          <div class="panel-body">
+            <div class="today-timeline">
+              <div id="today-now-line" class="today-now-line"></div>
+              <div class="tl-hours">
+                <div class="tl-hour"><span>1pm</span></div>
+                <div class="tl-hour"><span>2pm</span></div>
+                <div class="tl-hour"><span>3pm</span></div>
+                <div class="tl-hour"><span>4pm</span></div>
+                <div class="tl-hour"><span>5pm</span></div>
+                <div class="tl-hour"><span>6pm</span></div>
+                <div class="tl-hour"><span>7pm</span></div>
+                <div class="tl-hour"><span>8pm</span></div>
+                <div class="tl-hour"><span>9pm</span></div>
+                <div class="tl-hour"><span>10pm</span></div>
+              </div>
+              <div class="tl-events">
+                <div class="tl-event" style="top: 12%;">
+                  <div class="ev-time">2:00 PM</div>
+                  <div class="ev-title">CORE SYNC</div>
+                  <div class="ev-desc">Bridge &amp; telemetry</div>
+                </div>
+                <div class="tl-event" style="top: 46%;">
+                  <div class="ev-time">5:30 PM</div>
+                  <div class="ev-title">ITACHI HUD</div>
+                  <div class="ev-desc">Voice &amp; Sharingan</div>
+                </div>
+                <div class="tl-event" style="top: 78%;">
+                  <div class="ev-time">8:30 PM</div>
+                  <div class="ev-title">AUDIT</div>
+                  <div class="ev-desc">System check</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STORAGE -->
+        <section id="panel-storage" class="hud-panel" data-panel="storage">
+          <div class="panel-header">
+            <span class="panel-title">STORAGE</span>
+            <span id="storage-total-free" class="panel-meta">-- GB free</span>
+            <button class="panel-close" type="button" data-close="storage" aria-label="Close">×</button>
+          </div>
+          <div class="panel-body">
+            <div id="storage-cylinders" class="storage-cylinders"></div>
+          </div>
+        </section>
+
+        <!-- ACCOUNTS -->
+        <section id="panel-accounts" class="hud-panel" data-panel="accounts">
+          <div class="panel-header">
+            <span class="panel-title">ACCOUNTS</span>
+            <button class="panel-close" type="button" data-close="accounts" aria-label="Close">×</button>
+          </div>
+          <div class="panel-body">
+            <div class="acc-status-list">
+              <div class="acc-row"><span>CORE BRIDGE</span><span id="acc-bridge" class="acc-badge">NOT CONNECTED</span></div>
+              <div class="acc-row"><span>MODEL API</span><span id="acc-model" class="acc-badge">NOT CONNECTED</span></div>
+              <div class="acc-row"><span>GEMINI TTS</span><span id="acc-tts" class="acc-badge">NOT CONNECTED</span></div>
+              <div class="acc-row"><span>CALENDAR</span><span class="acc-badge">NOT AVAILABLE</span></div>
+            </div>
+            <div class="panel-divider"></div>
+            <div class="accounts-config">
+              <label class="cfg-field">
+                <span>GEMINI TTS KEY</span>
+                <input id="cfg-tts-key" type="password" placeholder="AIza..." autocomplete="off" />
+              </label>
+              <div class="cfg-row">
+                <label class="cfg-field">
+                  <span>VOICE</span>
+                  <select id="cfg-voice">
+                    <option value="Kore">Kore</option>
+                    <option value="Puck">Puck</option>
+                    <option value="Zephyr">Zephyr</option>
+                  </select>
+                </label>
+                <button id="btn-test-voice" class="cfg-btn" type="button">جرّب الصوت</button>
+              </div>
+              <label class="cfg-field">
+                <span>MODEL API KEY</span>
+                <input id="cfg-api-key" type="password" placeholder="sk-... / AIza..." autocomplete="off" />
+              </label>
+              <label class="cfg-field">
+                <span>MODEL BASE URL</span>
+                <input id="cfg-base-url" type="text" placeholder="https://api.openai.com/v1" autocomplete="off" />
+              </label>
+              <div class="cfg-toggles">
+                <label class="cfg-toggle"><input id="cfg-speaking" type="checkbox" checked /><span>SPEAKING</span></label>
+                <label class="cfg-toggle"><input id="cfg-listening" type="checkbox" /><span>LISTENING</span></label>
+                <label class="cfg-toggle"><input id="cfg-working" type="checkbox" checked /><span>WORKING</span></label>
+              </div>
+              <button id="btn-clear-memory" class="cfg-btn danger" type="button">مسح الذاكرة</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- BOTTOM DOCK -->
+    <nav class="bottom-dock" aria-label="HUD Dock">
+      <button class="dock-btn" type="button" data-dock="talk"><span class="dock-circle">T</span><span class="dock-label">Talk</span></button>
+      <button class="dock-btn" type="button" data-dock="type"><span class="dock-circle">⌨</span><span class="dock-label">Type</span></button>
+      <button class="dock-btn" type="button" data-dock="today"><span class="dock-circle">◷</span><span class="dock-label">Today</span></button>
+      <button class="dock-btn" type="button" data-dock="system"><span class="dock-circle">◈</span><span class="dock-label">System</span></button>
+      <button class="dock-btn" type="button" data-dock="storage"><span class="dock-circle">⛁</span><span class="dock-label">Storage</span></button>
+      <button class="dock-btn" type="button" data-dock="accounts"><span class="dock-circle">⚙</span><span class="dock-label">Accounts</span></button>
+      <button class="dock-btn" type="button" data-dock="deep-focus"><span class="dock-circle">◉</span><span class="dock-label">Deep focus</span></button>
+      <button class="dock-btn" type="button" data-dock="controls"><span class="dock-circle">❖</span><span class="dock-label">Controls</span></button>
+      <button class="dock-btn" type="button" data-dock="close"><span class="dock-circle">×</span><span class="dock-label">Close</span></button>
+      <button class="dock-btn stop-btn" type="button" data-dock="stop"><span class="dock-circle">■</span><span class="dock-label">STOP</span></button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
