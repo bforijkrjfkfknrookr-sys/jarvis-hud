@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const BRIDGE_URL = "http://127.0.0.1:8099";
+  const BRIDGE_URL = "http://127.0.0.1:8098";
   const STORAGE_KEY = "itachi_hud_v2";
   const AUDIT_KEY = "itachi_audit_v2";
   const DANGEROUS_ACTIONS = new Set(["shell", "tap", "text", "openurl"]);
@@ -681,7 +681,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.apiKey}` },
         body: JSON.stringify({
-          model: "gpt-4o-mini",
+          model: "gemini-2.5-flash",
           messages: [{ role: "system", content: SYSTEM_PROMPT }, ...state.messages.slice(-10)],
           temperature: 0.4
         })
